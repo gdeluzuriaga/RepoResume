@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>RepoResume — Evidence-first developer résumé builder</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="top">
+<div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h4"/></svg></span>RepoResume</div>
+<button id="sample" class="plain" type="button">Try fictional sample</button>
+<button id="theme" class="plain" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+</header>
+<main class="workspace">
+<div class="editor">
+<h1>Turn GitHub work into résumé bullets</h1>
+<p class="intro">Try the fictional sample or import public work. Confirm your contribution, then export a résumé with a separate evidence file.</p>
+<details class="panel"><summary>Free beta · How it works &amp; privacy</summary><p class="help">Choose a merged pull request and a changed file. Review the suggested wording and confirm what you personally did. A merge alone cannot prove authorship of every change or a business result.</p><p class="help">Public searches send account and repository details to GitHub. Never search for private names. Local files stay in this browser unless you share them. The host may log visits. No remote AI calls or analytics in this app. Keep downloaded profiles, snapshots and evidence private. Review all exported text before sharing. Reloading clears the working draft.</p></details>
+<details id="import-profile" class="panel">
+<summary>Import an existing résumé</summary>
+<p class="help">Read a Word document or plain text locally, or paste text from a PDF. Review the extracted text before replacing your details. Project sections are skipped.</p>
+<label for="resume-file">Résumé file · DOCX, TXT or MD · 2 MB</label>
+<input id="resume-file" type="file" accept=".docx,.txt,.md">
+<label for="resume-text">Résumé text</label>
+<textarea id="resume-text" rows="6" spellcheck="false" autocomplete="off" placeholder="Use headings like Experience, Skills, Education and Certifications."></textarea>
+<p id="profile-status" role="status"></p>
+<button type="button" id="apply-profile" disabled>Replace résumé details</button>
+<button type="button" class="link-button" id="cancel-profile">Cancel import</button>
+</details>
+<details id="profiles" class="panel">
+<summary>Reusable project profiles</summary>
+<p class="help">Keep this file private. It contains source references and wording. Approval never carries over. Load the original repository evidence before reusing a pull request.</p>
+<label for="profile-file">Open profiles</label><input id="profile-file" type="file" accept=".json,application/json">
+<label for="profile-list">Project and contribution</label><select id="profile-list"></select>
+<p id="profile-source" class="help"></p><p id="profile-preview" role="status"></p>
+<label class="check"><input type="checkbox" id="profile-ok" disabled> I checked the original evidence, any results and my exact role for this revision.</label>
+<button id="use-profile" type="button" class="secondary" disabled>Approve this profile</button>
+<button id="save-profiles" type="button" class="secondary" disabled>Save approved profiles</button>
+<p id="profiles-status" class="help" role="status"></p>
+</details>
+<details id="records" class="panel">
+<summary>Review private project records</summary>
+<p class="help">Use a deployment receipt, test report or accepted checkpoint for one revision. Compare each reference with the original. Keep secrets and personal data out.</p>
+<details><summary>JSON example and accepted statuses</summary>
+<p class="help">Use one entry per kind. A deployment must say succeeded, tests passed and a checkpoint accepted. The revision must be the same full commit ID for every entry.</p>
+<code class="record-example">{"account":"dev","project":"demo","revision":"0123456789abcdef0123456789abcdef01234567","records":[{"kind":"tests","ref":"run-42","status":"passed"}]}</code></details>
+<label for="record-data">Local record JSON</label><textarea id="record-data" rows="4" maxlength="3000" autocomplete="off" spellcheck="false"></textarea>
+<label for="record-credit">My contribution</label><select id="record-credit"><option value="">Choose your role</option>
+<option value="requirements">Defined requirements</option><option value="policy">Defined routing or approval rules and reviewed the pilot</option><option value="architecture">Designed the architecture with AI</option><option value="coordination">Coordinated agents</option><option value="brief">Set scope, directed agents and reviewed results</option><option value="decisions">Made technical decisions</option><option value="validation">Validated AI-generated changes</option></select>
+<label for="record-topic">Technical topic</label><input id="record-topic" maxlength="80" autocomplete="off">
+<label for="record-detail">Optional decision</label><select id="record-detail"><option value="">No extra statement</option></select>
+<label class="check"><input id="record-outcome" type="checkbox">Include the project test count from a matching report</label>
+<p class="help">Only include a complete passing report you checked against this revision. Test counts describe the project.</p>
+<p class="help" id="record-preview" role="status"></p>
+<label class="check"><input type="checkbox" id="record-check">I checked each result, project, topic and revision against the source.</label>
+<label class="check"><input type="checkbox" id="record-confirm">I confirm my personal contribution and the exact wording.</label>
+<button id="record-add" class="secondary" type="button" disabled>Add reviewed project</button>
+<p id="record-status" class="help" role="status"></p>
+</details>
+<div id="sample-banner" class="notice" hidden>Fictional sample. Exports are marked for demonstration only.</div>
+<section id="saved" aria-label="Projects in this résumé" hidden>
+<h2>Projects in this résumé</h2><div id="saved-list"></div>
+<p class="help" id="same-account"></p>
+</section>
+<section class="panel" aria-label="Import contributions">
+<div class="modes" role="group" aria-label="Import source">
+<button type="button" id="public-mode" aria-pressed="true" aria-controls="public-panel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M6 8v8M18 8c0 7-12 3-12 8"/></svg>Public GitHub</button>
+<button type="button" id="private-mode" aria-pressed="false" aria-controls="private-panel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>Private file</button>
+</div>
+<div id="public-panel">
+<form id="import-form">
+<label for="username">GitHub username</label>
+<div class="search-row"><input id="username" name="username" autocomplete="off" placeholder="username" required maxlength="39">
+<button class="secondary" id="discover" type="button">Find repositories</button></div>
+<p id="discovery-status" class="status" role="status"></p>
+<div id="choices" hidden><label for="suggestions">Discovered repositories</label><select id="suggestions"></select></div>
+<label for="repo">Public GitHub repository</label><input id="repo" name="repo" autocomplete="off" placeholder="owner/repository" required maxlength="160">
+<button id="load" type="submit">Find contributions</button>
+</form>
+<p class="help">Discovery sends your username to GitHub. You can also enter a public repository directly.</p>
+</div>
+<section id="private-panel" aria-label="Private repository" hidden>
+<p class="help">Choose a GitHub CLI export you have permission to use. The file stays in this browser.</p>
+<details><summary>How to prepare the file</summary>
+<p class="help">With an already authorized GitHub CLI, replace OWNER/REPO and run in a private folder. Use PowerShell 7 or a macOS/Linux shell.</p>
+<code>gh pr list --repo OWNER/REPO --author @me --state merged --limit 100 --json number,url,title,state,author,mergedAt,baseRefName,changedFiles,files &gt; contributions.json</code>
+<p class="help">For optional code analysis, use the private snapshot instructions in the installation guide. Standard exports contain filenames only. Enter your GitHub login below and select the UTF-8 JSON file (up to 2 MiB). Never enter credentials. </p></details>
+<label for="private-user">GitHub username in the file</label>
+<input id="private-user" maxlength="39" autocomplete="off" spellcheck="false" placeholder="username">
+<label for="private-file">Choose private JSON</label>
+<input id="private-file" type="file" accept=".json,application/json" disabled>
+</section>
+<p id="replace-warning" class="help" hidden>Use “Add another project” below to keep these bullets before changing sources.</p>
+<p class="help" id="private-notice" hidden>Local snapshot only. Verify the records yourself. Résumés use “Private project”. Keep names and sensitive details out of your own text. Both JSON files contain private records.</p>
+<p id="import-status" class="status" role="status" aria-live="polite"></p>
+<section id="portfolio" hidden>
+<h2>Project review</h2>
+<button id="scan" class="secondary" type="button" hidden>Scan public projects</button>
+<p id="scan-status" class="help" role="status"></p>
+<label for="project-list">Choose a project</label>
+<select id="project-list"></select>
+<p class="help" id="project-note"></p>
+<div id="project-evidence"></div>
+<button type="button" id="rank-job" class="link-button">Rank by job description</button>
+</section>
+<div id="search-panel" hidden>
+<label for="pr-search">Search pull requests</label>
+<div class="search-row">
+<input type="search" id="pr-search" placeholder="Title or PR number" autocomplete="off" aria-controls="prs">
+<button type="button" class="secondary" id="clear-search">Clear search</button>
+</div>
+<p id="search-status" class="status" role="status"></p>
+</div>
+<div id="prs" class="pr-list"></div>
+</section>
+<section class="panel" id="review-panel" aria-labelledby="review-title" hidden>
+<h2 id="review-title">Review contribution</h2>
+<div id="selected-pr"></div><p id="file-status" class="status" role="status"></p>
+<form id="review-form">
+<label for="file">Supporting changed file</label><select id="file" required></select>
+<p class="help" id="change-source" role="status"></p>
+<label for="credit">What did you personally do?</label>
+<select id="credit" aria-describedby="role-help">
+<option value="">Choose your role</option>
+<option value="personal">I did the work myself</option>
+<option value="assisted">I did the work with AI assistance</option>
+<optgroup label="AI orchestration">
+<option value="brief">I set scope, directed AI and reviewed</option>
+<option value="policy">Defined routing or approval rules and reviewed the pilot</option><option value="architecture">I designed the architecture with AI</option>
+<option value="requirements">I defined requirements for AI work</option>
+<option value="coordination">I coordinated AI agents</option>
+<option value="decisions">I made technical decisions with AI</option>
+<option value="validation">I validated AI-generated changes</option>
+<option value="directed">I directed the AI work</option>
+</optgroup>
+<option value="reviewed">I reviewed AI-generated work</option>
+<option value="review">I reviewed the work</option>
+</select>
+<p id="role-help" class="help">GitHub shows which account opened the pull request. Only you can confirm your role.</p>
+<div id="draft-box" hidden>
+<strong>Suggested bullet</strong>
+<p id="suggestion"></p>
+<p class="help">Check the suggested task against the actual change. Your role is self-reported.</p>
+<button id="use-draft" type="button" class="secondary">Use draft</button>
+</div>
+<label for="category">Type of change</label><select id="category" required><option value="implementation">Implementation</option><option value="tests">Automated tests</option><option value="documentation">Documentation</option><option value="bugfix">Bug fix</option><option value="refactor">Refactoring</option></select>
+<label for="topic">Technical topic</label><input id="topic" placeholder="e.g. CSV input validation" maxlength="80" required>
+<p class="help">Name the task you performed. Leave out metrics and claims about ownership or deployment.</p>
+<div id="followup" hidden>
+<label for="verification" id="followup-label">How did you check the result?</label>
+<select id="verification">
+<option value="unspecified">Leave unspecified</option>
+<option value="review">I reviewed results from others</option>
+<option value="tested">I ran the checks myself</option>
+<option value="readback">I independently checked the saved result</option>
+<option value="pending">I have not verified the outcome</option>
+</select>
+<p class="help">Your check stays private. Only choose an extra statement below if you can confirm it.</p>
+<div id="detail-box" hidden><label for="detail">Optional decision or result</label>
+<select id="detail"><option value="">No extra statement</option></select>
+<p class="help">Review the complete bullet before approval. Extra statements are self-reported.</p></div>
+</div>
+<label id="scope-box" class="check" hidden><input id="reuse-scope" type="checkbox"><span id="scope-label"></span></label>
+<p class="help" id="bullet-preview" role="status"></p>
+<label class="check"><input id="confirmed" type="checkbox"><span>I confirm my role and the wording of this bullet.</span></label>
+<button id="approve" type="submit">Approve contribution</button>
+<p id="review-status" class="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section id="approved" class="panel" aria-labelledby="approved-title" hidden><div class="section-head"><h2 id="approved-title">Approved contributions</h2><span id="count" class="count">0</span><a class="jump" href="#preview">View résumé</a></div><p class="help">Confirm your own role in each change. Only approved bullets appear on your résumé.</p><div id="claims"><p class="empty">No approved contributions yet.</p></div><button type="button" id="add-project" hidden>Add another project</button></section>
+<details class="panel" id="tailor"><summary>Job match &amp; skills</summary>
+<p class="help">Choose Targeted in the preview to select relevant projects and highlight experience locally. Your job description stays out of downloads.</p>
+<label for="job">Target job description</label><textarea id="job" rows="4" maxlength="20000" autocomplete="off" spellcheck="false" placeholder="Paste a job description"></textarea>
+<div id="comparison" hidden aria-live="polite">
+<h3>Technical terms mentioned</h3><p id="matched"></p>
+<h3>Demonstrated in the draft</h3><p id="demonstrated"></p>
+<h3>Transferable experience</h3><p id="transferable"></p>
+<h3>Missing examples</h3><p id="missing"></p>
+<h3>Unknown or needs verification</h3><p id="unknown"></p>
+<p class="help">These are local wording checks. Review each requirement yourself. Related work or a listed skill cannot establish hands-on proficiency.</p>
+<h3>Compare with your original</h3><div id="quality"></div>
+<p id="release-gate" class="notice"></p>
+<details id="change-review" hidden>
+<summary>Compare changes side by side</summary>
+<p id="review-count" class="help"></p>
+<p class="help">Similar lines are paired as possible rewrites. Unchanged text and moves are hidden. This review stays private.</p>
+<div class="change-head"><strong>Original</strong><strong>Draft</strong></div>
+<div id="change-list"></div>
+<h3>Project fit</h3><p class="help">Direct means the topic and confirmed role match. Transferable work may be related. Check that each bullet supports the job duties.</p>
+<div id="fit-list"></div>
+</details>
+<p class="help">Word counts are approximate. A shorter draft or more matches alone cannot establish a better résumé.</p>
+</div>
+<h3>Skills to review</h3><p id="signals"></p>
+<p class="help">File types and approved tasks suggest skills to consider. Add only skills you can explain under Résumé details.</p>
+</details>
+<details class="panel" id="details"><summary>Résumé details</summary><p class="help">Optional. Your details stay in this browser until you reload.</p>
+<form id="profile">
+<label for="name">Name</label><input id="name" autocomplete="off" maxlength="120" placeholder="Your name">
+<label for="role">Target role</label><input id="role" value="Junior Software Developer" maxlength="120">
+<label for="contact">Contact details</label><input id="contact" autocomplete="off" maxlength="300" placeholder="Email · portfolio · location">
+<label for="summary">Summary (optional)</label><textarea id="summary" rows="3" maxlength="4000"></textarea>
+<label for="skills">Skills (optional)</label><textarea id="skills" rows="2" maxlength="4000"></textarea>
+<label for="experience">Experience (optional)</label><textarea id="experience" rows="4" maxlength="4000"></textarea>
+<label for="education">Education (optional)</label><textarea id="education" rows="3" maxlength="4000"></textarea>
+<label for="certifications">Certifications (optional)</label><textarea id="certifications" rows="2" maxlength="4000"></textarea>
+</form>
+</details>
+<details class="panel" id="practice" hidden><summary>Interview practice</summary>
+<p class="help">One question per approved bullet, including any left out of Focused. These notes stay out of your downloads.</p>
+<div id="questions"></div>
+</details></div>
+<aside class="preview-area" id="preview" aria-labelledby="preview-title">
+<div class="preview-head"><h2 id="preview-title">Résumé preview</h2><span id="preview-state" class="muted">Draft</span></div>
+<div class="layout-options"><div class="templates"><label for="edition">Content</label><select id="edition"><option value="preserve">Preserve</option><option value="focus" selected>Focused</option><option value="target">Targeted</option><option value="all">All approved</option></select></div><div class="templates"><label for="template">Template</label><select id="template"><option value="classic">Classic</option><option value="modern">Modern</option><option value="compact">Compact</option></select></div></div>
+<p id="selection" class="help" aria-live="polite"></p>
+<div class="paper" id="paper" data-template="classic"><div id="resume-preview"></div></div>
+<div id="preflight" hidden>
+<h3>Check before exporting</h3>
+<p id="risk-note"></p><ul id="risk-list"></ul>
+<label class="check" id="confirm-row"><input type="checkbox" id="profile-confirm">I checked my details and can support these claims. I removed any unsupported project credit.</label>
+<p id="gap-note"></p>
+</div>
+<div class="export-actions"><button id="word" type="button" disabled>Download Word</button><button id="download-md" class="secondary" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download Markdown</button><button id="print" class="secondary" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>Print / Save PDF</button><button id="download-evidence" class="link-button" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>Download private evidence (JSON)</button></div><p class="help">Keep the evidence file private. Download before reloading to save your work.</p><p id="export-status" role="status" class="status"></p>
+</aside>
+</main>
+<footer>RepoResume · Free beta · Apex App Foundry</footer>
+</body></html>
